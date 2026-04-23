@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Campaign data — don't commit real lead lists
+campaigns/*/leads_payload.json
+campaigns/*/seed-leads.*.csv
+!campaigns/reference/**
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python (for any local one-off scripts)
+__pycache__/
+*.pyc
+.venv/
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/projects/

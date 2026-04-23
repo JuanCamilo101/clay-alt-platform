@@ -1,0 +1,70 @@
+name: reference
+description: |
+  Minimal synthetic campaign for platform validation.
+  10 public companies, enrichment via Exa, copy generated, stops at copy_ready.
+  Does NOT send — route_to_instantly is off.
+
+offer_summary: >
+  A cheaper Clay alternative for B2B lead-gen teams that want the same
+  waterfall enrichment + send orchestration at $100/mo instead of $500/mo.
+
+audience: >
+  B2B ops, growth, and founders who currently run outbound through Clay
+  and feel squeezed by the new HTTP-API pricing.
+
+# Enrichment gates
+providers:
+  - clay-alt-enrich-via-exa   # v1: only provider
+
+accept_if:
+  required:   [company]
+  any_of:    [linkedin_url, first_name]
+
+# Verification (v1 only does pattern check — no paid verifier yet)
+verify:
+  strategy: pattern_only
+  accept_pattern_guesses: true   # flag email_verified=true for plausible @domain matches
+  min_confidence: 0.5
+
+# Claygent research prompts — run once per lead, per prompt, after waterfall.
+# Results are stashed at enrichment.claygent.<key>.
+# Each prompt is an arbitrary research question. Keep output_schema flat.
+claygent_prompts:
+  - key: primary_product
+    question: >
+      What is this company's primary product or service, in one sentence?
+      Focus on what they sell, not their mission statement.
+    output_schema:
+      summary: "string"
+      category: "string"
+    max_searches: 2
+
+  - key: recent_announcement
+    question: >
+      Find a public announcement from this company in the last 90 days
+      (funding, product launch, exec hire, partnership). Return the headline,
+      date (YYYY-MM-DD), and source URL. Null everything if nothing recent.
+    output_schema:
+      headline: "string|null"
+      date: "string|null"
+      source_url: "string|null"
+    max_searches: 3
+
+# Copy generation template
+copy_template:
+  subject: "{{ hook }} — {{ company }}"
+  body: |
+    Hey {{ first_name }},
+
+    {{ hook_line }}
+
+    {{ value_prop }}
+
+    {{ cta }}
+
+# Send gate — v1 hard-off
+route_to_instantly: false
+instantly_campaign_id: null
+
+# Reporting
+slack_webhook_url: null        # set to a webhook URL to get routine summaries
